@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies Website Box</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* Reset & Body */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #0c0c0c;
+    color: white;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(90deg, #e50914, #ff3c4f);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: white;
+}
+
+nav a {
+    color: white;
+    margin-left: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #ffd700;
+}
+
+/* BANNER */
+.banner {
+    background: linear-gradient(to right, rgba(0,0,0,0.7), rgba(0,0,0,0.1)), 
+                url('https://via.placeholder.com/1200x350/ff3c4f/ffffff?text=Movies+Website+Box') no-repeat center/cover;
+    padding: 60px 20px;
+    text-align: center;
+    border-bottom: 4px solid #e50914;
+}
+
+.banner h1 {
+    font-size: 42px;
+    color: #ffd700;
+    margin-bottom: 10px;
+}
+
+.banner p {
+    font-size: 18px;
+    color: #fff;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* SEARCH */
+.search-box {
+    margin-bottom: 20px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: none;
+    background: #222;
+    color: white;
+    font-size: 16px;
+}
+
+/* UPLOAD */
+.upload-box {
+    background: #1a1a1a;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+}
+
+.upload-box input, .upload-box button {
+    margin-top: 10px;
+}
+
+.upload-box button {
+    width: 100%;
+    background: linear-gradient(90deg, #ff3c4f, #e50914);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.upload-box button:hover {
+    background: linear-gradient(90deg, #ffd700, #ff8c00);
+}
+
+/* MOVIES GRID */
+.movies {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+    gap: 20px;
+}
+
+.movie-card {
+    background: linear-gradient(135deg, #1c1c1c, #2c2c2c);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.7);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px rgba(0,0,0,0.8);
+}
+
+.movie-card video {
+    width: 100%;
+    display: block;
+}
+
+.movie-title {
+    padding: 12px;
+    font-weight: bold;
+    color: #ffd700;
+    text-align: center;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+    .movies {
+        grid-template-columns: repeat(auto-fill, minmax(180px,1fr));
+    }
+}
+@media(max-width:500px) {
+    .movies {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🎬 Movies Website Box</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="https://cineb.net" target="_blank">Cineb</a>
+        <a href="https://movieboxpro.app" target="_blank">MovieBox</a>
+        <a href="https://www.netflix.com" target="_blank">Netflix</a>
+        <a href="https://www.primevideo.com" target="_blank">Prime Video</a>
+    </nav>
+</header>
+
+<div class="banner">
+    <h1>Unlimited Movies, Anytime</h1>
+    <p>Watch and upload your favorite movies with ease!</p>
+</div>
+
+<div class="container">
+
+    <!-- SEARCH -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search movies..." onkeyup="searchMovies()">
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="upload-box">
+        <h3>Upload Your Movie</h3>
+        <input type="text" id="title" placeholder="Movie Title">
+        <input type="file" id="file" accept="video/*">
+        <button onclick="uploadMovie()">Upload</button>
+    </div>
+
+    <!-- MOVIES GRID -->
+    <div class="movies" id="movieList"></div>
+
+</div>
+
+<script>
+// Movie Storage
+let movies = JSON.parse(localStorage.getItem("movies")) || [];
+
+// Save Movies
+function saveMovies() {
+    localStorage.setItem("movies", JSON.stringify(movies));
+}
+
+// Render Movies
+function renderMovies(filteredMovies = null) {
+    const container = document.getElementById("movieList");
+    container.innerHTML = "";
+    let list = filteredMovies || movies;
+
+    list.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
+        card.innerHTML = `
+            <video controls src="${movie.url}"></video>
+            <div class="movie-title">${movie.title}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// Upload Movie
+function uploadMovie() {
+    const title = document.getElementById("title").value.trim();
+    const file = document.getElementById("file").files[0];
+    if (!title || !file) { alert("Please fill all fields!"); return; }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        movies.push({ title: title, url: e.target.result });
+        saveMovies();
+        renderMovies();
+    };
+    reader.readAsDataURL(file);
+
+    document.getElementById("title").value = "";
+    document.getElementById("file").value = "";
+}
+
+// Search Movies
+function searchMovies() {
+    const query = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = movies.filter(movie => movie.title.toLowerCase().includes(query));
+    renderMovies(filtered);
+}
+
+// Initial render
+renderMovies();
+</script>
+
+</body>
+</html>
